@@ -1,0 +1,1 @@
+This MICe-lab repository holds scripts and pipelines that are specific to the Mouse Imaging Centre lab (MICe lab), and are unlikely to be applicable to other centres.
