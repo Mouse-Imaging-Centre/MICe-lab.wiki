@@ -1,0 +1,26 @@
+This pipeline was largely inspired by a paper written by our lab alumni Dr. Dulcie Vousden,  titled [Whole-brain mapping of behaviourally induced neural activation in mice](https://www.ncbi.nlm.nih.gov/pubmed/24760545). The main change is the substitution of our [in-house built modern neural network software](https://github.com/Mouse-Imaging-Centre/fastcell) in place of [CellProfiler](https://cellprofiler.org/) which used conventional image analysis algorithms.
+
+# Reconstructing Slices from Tiles
+The images acquired from the TissueVision machine should be in _tile_ format. For example, each brain may have 10*10 tiles per _slice_ and 200 slices in total, with an inter-slice gap of 75μm. The directory tree structure usually looks like `/path/to/project/PREFIX1-BRAINNAME/BRAINNAME-{0001-0200}/PREFIX2-{0-99999}_01.tif`, where the curly brackets are indeed regex expressions. All tiles corresponding to the same slice live in the same directory, and all slices corresponding to the same brain live in the same directory. Within each slice directory and the higher level brain directory, there should also be a `Mosaic_*.txt` file with pertinent image acquisition properties.
+
+### `TV_stitch.py`
+If your files are in the format specified above, you can stitch together the slices of each brain by running `TV_stitch.py /path/to/project/PREFIX1-BRAINNAME/BRAINNAME`. Note that the argument does not stop at the brain level, you have to provide the prefix to the slice directory level as `BRAINNAME`. A common optional flag is `--scaleoutput` which multiplies the slice's intensity before saving. Do `TV_stitch.py --help` for more information.
+
+###  `TV_slice_recon.py`
+`TV_slice_recon.py` is really just a convenience [Pydpiper](https://github.com/Mouse-Imaging-Centre/pydpiper) pipeline that takes care of `TV_stitch.py` for each brain you give it, while also creating a `.csv` file that can be used directly for the next step. Use `TV_slice_recon.py --num-executors 30 --pipeline-name Interesting_Project --csv-file whole_brains.csv`, where the --num-executors is the lesser of the number of brains you have, or the number of nodes you have access to on your cluster. Again, you can optionally specify `--scaleoutput` but it will be applied every brain. 
+
+`whole_brains.csv` or whatever you give to `--csv-file` should contain at least 4 columns:
+* `brain_directory` corresponding to `/path/to/project/PREFIX1-BRAINNAME`
+* `brain_name` corresponding to `BRAINNAME`
+* `Zstart` usually left blank unless you want to exclude the some slices from the beginning
+* `Zend` usually left blank unless you want to exclude the some slices from the end
+* and any optional columns that you would like to be propagated forward (usually relevant data for statistical analysis)
+
+`TV_slice_recon.py` will write a convenience `TV_brains.csv` file where each row corresponds to a brain, and a very important `TV_slices.csv` file where each row corresponds to a _slice_; this file will be used for the next step of the pipeline. 
+
+Do `TV_slice_recon.py --help` for more information.
+
+# Segmenting Items of Interest and Reconstructing MINC Volumes from Slices
+This step of the pipeline creates two minc volumes per brain. One MINC volume is anatomical; it is simply stacking the slices together. The other MINC volume has a voxel-to-voxel position correspondence with the anatomical MINC volume, where each voxel represents the number of items of interest (IOI) located at the voxel. This is achieved by first identify the IOI from the slices, then stacking those slices that represent these IOI.
+
+### `TV_minc_recon.py`
