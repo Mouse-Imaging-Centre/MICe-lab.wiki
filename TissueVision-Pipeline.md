@@ -45,8 +45,11 @@ There are 3 ways to do LSQ6 registration, which you can read about by doing `LSQ
 # Syncing Tips
 Note that for rsync commands, [trailing backslashes on the source matter](http://qdosmsq.dunbar-it.co.uk/blog/2013/02/rsync-to-slash-or-not-to-slash/).
 
-To sync all qc images
+To sync all qc slices
 `rsync --update --verbose --prune-empty-dirs --recursive --rsh ssh --include="*outlines.tif" --include='*/' --exclude='*' nzxwang@graham.computecanada.ca:/home/nzxwang/projects/def-jlerch/nzxwang/2019-09-04_isabel_AV/ /hpf/largeprojects/MICe/nwang/TissueVision/2019-09-04_isabel_AV`
+
+To sync all registration qc images
+`rsync --update --verbose --prune-empty-dirs --recursive --rsh ssh --include="*.jpg" --include="*average.mnc" --include="*avg_lsq12.mnc" --include="*nlin-3.mnc" --include='*/' --exclude='*' nzxwang@graham.computecanada.ca:/home/nzxwang/projects/def-jlerch/nzxwang/2019-09-04_isabel_AV/ /hpf/largeprojects/MICe/nwang/TissueVision/2019-09-04_isabel_AV`
 
 To sync all MINC volumes required for statistical analysis
 `rsync --update --verbose --prune-empty-dirs --recursive --rsh ssh --include="*_crop_stacked_isotropic_lsq6.mnc" --include="*_count_stacked_isotropic_res_to_*_crop_stacked_isotropic_lsq6.mnc" --include="Allen_50micron_labels_res_to_*_count_stacked_isotropic_res_to_*_crop_stacked_isotropic_lsq6.mnc" --include='*/' --exclude='*' --exclude="*_stacked" nzxwang@graham.computecanada.ca:/home/nzxwang/projects/def-jlerch/nzxwang/2019-09-04_isabel_AV/ /hpf/largeprojects/MICe/nwang/TissueVision/2019-09-04_isabel_AV`
