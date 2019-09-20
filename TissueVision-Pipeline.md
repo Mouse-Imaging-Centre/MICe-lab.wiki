@@ -41,3 +41,11 @@ The name of this last part of the pipeline is inspired by `MBM.py`. Do `TVBM.py 
 There are 3 ways to do LSQ6 registration, which you can read about by doing `LSQ6.py --help`. `--lsq6-centre-estimation` is the fastest but makes the most assumptions about how well aligned your anatomical MINC volumes are with respect to the initial model. `--init-model /home/nzxwang/projects/def-jlerch/nzxwang/tools/TissueVision/2019-04-02_TV-50-micron_rotated/tissue_vision_nlin3_50micron.mnc` is the initial model. `--lsq12-protocol /project/6001494/tools/protocols/linear/Pydpiper_default_lsq12_protocol.csv` is just a common lsq12 protocol used for `MBM.py`. 
 
 `--atlas-target /project/6001494/nzxwang/tools/TissueVision/Allen-Brain/Allen_50micron_average.mnc --atlas-target-label /project/6001494/nzxwang/tools/TissueVision/Allen-Brain/Allen_50micron_labels.mnc --atlas-target-mask /project/6001494/nzxwang/tools/TissueVision/Allen-Brain/Allen_50micron_mask.mnc` specify which atlas to register the consensus average to.
+
+# Syncing Tips
+
+To sync all qc images
+`rsync --update --verbose --prune-empty-dirs --recursive --rsh ssh --include="*outlines.tif" --include='*/' --exclude='*' nzxwang@graham.computecanada.ca:/home/nzxwang/projects/def-jlerch/nzxwang/2019-09-04_isabel_AV /hpf/largeprojects/MICe/nwang/TissueVision/2019-09-04_isabel_AV`
+
+To sync all MINC volumes required for statistical analysis
+`rsync --update --verbose --prune-empty-dirs --recursive --rsh ssh --include="*_crop_stacked_isotropic_lsq6.mnc" --include="*_count_stacked_isotropic_res_to_*_crop_stacked_isotropic_lsq6.mnc" --include="Allen_50micron_labels_res_to_*_count_stacked_isotropic_res_to_*_crop_stacked_isotropic_lsq6.mnc" --include='*/' --exclude='*' --exclude="*_stacked" nzxwang@graham.computecanada.ca:/home/nzxwang/projects/def-jlerch/nzxwang/2019-09-04_isabel_AV /hpf/largeprojects/MICe/nwang/TissueVision/2019-09-04_isabel_AV`
